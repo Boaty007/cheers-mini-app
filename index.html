@@ -793,6 +793,17 @@ footer {
   }
   .particle {display:none}
 }
+
+/* WORKER GIFT DASHBOARD */
+.cheers-worker-gifts{margin:18px auto;max-width:640px;padding:18px;border:1px solid #e8b86b;border-radius:18px;background:rgba(27,13,38,.9);color:#fff}
+.cheers-worker-gifts[hidden]{display:none}
+.cheers-worker-gifts h3{margin:0 0 10px;color:#ffd68c}
+.cheers-worker-gifts .gift-item{border:1px solid #9c7197;border-radius:12px;padding:12px;margin:10px 0}
+.cheers-worker-gifts button{margin-top:8px;padding:12px;border-radius:12px;background:#f4c978;color:#29152e;font-weight:700;border:0;cursor:pointer}
+.cheers-worker-gifts button:disabled{opacity:.5}
+.cheers-worker-gifts .qr-image{display:block;margin:12px auto;background:white;padding:12px;width:220px;max-width:100%;height:auto}
+.cheers-worker-gifts .notice{font-size:14px;line-height:1.5}
+
 </style>
 </head>
 
@@ -918,6 +929,15 @@ footer {
   <div id="shareStatus"
     role="status"></div>
 </div>
+
+
+<section id="workerGiftDashboard" class="cheers-worker-gifts" hidden aria-label="Your received gifts">
+  <h3>My Cheers gifts</h3>
+  <p class="notice">Gifts are valid for 28 days. A QR code lasts 10 minutes and can be refreshed until redemption.</p>
+  <button type="button" id="refreshWorkerGifts">Refresh my gifts</button>
+  <div id="workerGiftStatus" class="notice" role="status"></div>
+  <div id="workerGiftList"></div>
+</section>
 
 <!-- SEVEN DRINKS -->
 
@@ -2095,6 +2115,147 @@ document.getElementById(
 
 showRecipient();
 loadRecipient();
+
+
+/*
+  WORKER GIFTS — SECURE BACKEND CONTRACT
+  This front-end NEVER calls the privileged QR issue/redeem
+  webhook or Supabase service-role API directly.
+  The backend must verify Telegram initData (signature + age),
+  resolve the authenticated worker and their venue, and expose:
+  POST /webhook/cheers-worker-gifts
+    { initData, action:"list" }
+    => { success:true, gifts:[{id,gift_type,gift_status,expires_at}] }
+  POST /webhook/cheers-worker-gifts
+    { initData, action:"issue_qr", gift_id }
+    => { success:true, qr_token, expires_at }
+  Backend must enforce gift ownership, paid status, expiry,
+  rate limits, and use the existing private QR issuance RPC.
+  No token is stored in localStorage or logged.
+*/
+const WORKER_GIFTS_URL =
+  "https://boaty.app.n8n.cloud/webhook/cheers-worker-gifts";
+
+const workerGiftDashboard = document.getElementById("workerGiftDashboard");
+const workerGiftStatus = document.getElementById("workerGiftStatus");
+const workerGiftList = document.getElementById("workerGiftList");
+let workerGiftBusy = false;
+
+function workerGiftMessage(message) {
+  workerGiftStatus.textContent = message;
+}
+
+async function workerGiftRequest(action, giftId) {
+  if (!tg?.initData) throw new Error("Open Cheers inside Telegram to view your gifts.");
+  const response = await fetch(WORKER_GIFTS_URL, {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      initData:tg.initData,
+      action,
+      ...(giftId ? {gift_id:giftId} : {})
+    }),
+    cache:"no-store"
+  });
+  if (!response.ok) throw new Error("The worker gifts service is not ready ("+response.status+").");
+  const result=await response.json();
+  if (!result || result.success !== true) {
+    throw new Error(result?.message || "Unable to retrieve gifts.");
+  }
+  return result;
+}
+function giftText(gift) {
+  return String(gift || "Gift").replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase());
+}
+function addText(parent,tag,value) {
+  const node=document.createElement(tag);
+  node.textContent=value;
+  parent.appendChild(node);
+  return node;
+}
+async function showGiftQR(giftId,container,button) {
+  if (workerGiftBusy) return;
+  workerGiftBusy=true;
+  button.disabled=true;
+  workerGiftMessage("Preparing a fresh 10-minute QR code...");
+  try {
+    const result=await workerGiftRequest("issue_qr",giftId);
+    if (typeof result.qr_token!=="string" || !/^[a-f0-9]{64}$/i.test(result.qr_token)) {
+      throw new Error("The server did not return a valid QR token.");
+    }
+    container.replaceChildren();
+    // QR image is rendered locally, avoiding a third-party QR API.
+    // QRCode library is loaded on demand from a pinned public CDN.
+    const scriptId="cheers-qrcode-library";
+    if (!window.QRCode) {
+      await new Promise((resolve,reject)=>{
+        let script=document.getElementById(scriptId);
+        if (!script) {
+          script=document.createElement("script");
+          script.id=scriptId;
+          script.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
+          script.onload=resolve;
+          script.onerror=()=>reject(new Error("QR display library could not load."));
+          document.head.appendChild(script);
+        } else if(window.QRCode) resolve();
+        else script.addEventListener("load",resolve,{once:true});
+      });
+    }
+    const qr=document.createElement("div");
+    qr.className="qr-image";
+    container.appendChild(qr);
+    new window.QRCode(qr,{text:result.qr_token,width:196,height:196,
+      correctLevel:window.QRCode.CorrectLevel.M});
+    addText(container,"p","Show this code to your venue to redeem the gift.");
+    addText(container,"p","Expires: "+new Date(result.expires_at).toLocaleTimeString());
+    workerGiftMessage("QR ready. It can be used once.");
+  } catch(error) {
+    workerGiftMessage(error.message);
+  } finally {
+    workerGiftBusy=false;
+    button.disabled=false;
+  }
+}
+async function loadWorkerGifts() {
+  if(workerGiftBusy) return;
+  workerGiftBusy=true;
+  workerGiftMessage("Loading your gifts...");
+  workerGiftList.replaceChildren();
+  try {
+    const data=await workerGiftRequest("list");
+    const gifts=Array.isArray(data.gifts)?data.gifts:[];
+    if(!gifts.length) {
+      workerGiftMessage("No gifts yet. Share your Cheers link to receive one!");
+      return;
+    }
+    workerGiftMessage(gifts.length+" gift(s) found.");
+    for(const gift of gifts) {
+      const item=document.createElement("article");
+      item.className="gift-item";
+      addText(item,"strong",giftText(gift.gift_type));
+      addText(item,"p","Status: "+giftText(gift.gift_status));
+      if(gift.expires_at) addText(item,"p","Gift expires: "+new Date(gift.expires_at).toLocaleDateString());
+      if(gift.gift_status==="pending" && gift.payment_status!=="unpaid" && typeof gift.id==="string") {
+        const button=addText(item,"button","Show redemption QR");
+        button.type="button";
+        const target=document.createElement("div");
+        item.appendChild(target);
+        button.addEventListener("click",()=>showGiftQR(gift.id,target,button));
+      }
+      workerGiftList.appendChild(item);
+    }
+  } catch(error) {
+    workerGiftMessage(error.message);
+  } finally {
+    workerGiftBusy=false;
+  }
+}
+document.getElementById("refreshWorkerGifts")
+  .addEventListener("click",loadWorkerGifts);
+if(isWorkerView) {
+  workerGiftDashboard.hidden=false;
+  loadWorkerGifts();
+}
 
 </script>
 
