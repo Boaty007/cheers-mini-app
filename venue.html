@@ -1,0 +1,373 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#422442">
+<title>Cheers! | Venue Manager</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --purple: #422442;
+  --panel: #583858;
+  --gold: #e9c77d;
+  --white: #ffffff;
+  --muted: #d6c5d6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--purple);
+  color: var(--white);
+  font-family: Arial, sans-serif;
+}
+
+main {
+  max-width: 520px;
+  margin: auto;
+  padding: 24px 18px 40px;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.logo {
+  font-family: Pacifico, cursive;
+  font-size: 58px;
+  color: var(--gold);
+  margin: 0;
+}
+
+.subtitle {
+  font-size: 18px;
+  letter-spacing: 1px;
+  margin-top: 8px;
+}
+
+.test-label {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 6px 12px;
+  border: 1px solid var(--gold);
+  border-radius: 20px;
+  color: var(--gold);
+  font-size: 12px;
+}
+
+.panel {
+  background: var(--panel);
+  padding: 20px;
+  border-radius: 18px;
+  margin-bottom: 16px;
+}
+
+h2 {
+  color: var(--gold);
+  font-size: 20px;
+  margin: 0 0 16px;
+}
+
+p {
+  line-height: 1.5;
+}
+
+label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+input {
+  width: 100%;
+  padding: 15px;
+  margin-bottom: 18px;
+  background: #ffffff;
+  color: #222222;
+  border: 0;
+  border-radius: 10px;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 12px;
+  background: var(--gold);
+  color: var(--purple);
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.secondary {
+  background: transparent;
+  color: var(--gold);
+  border: 1px solid var(--gold);
+  margin-top: 12px;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.summary-card {
+  background: var(--panel);
+  border-radius: 16px;
+  padding: 18px 12px;
+  text-align: center;
+}
+
+.amount {
+  font-size: 28px;
+  font-weight: bold;
+  color: var(--gold);
+  margin-top: 12px;
+}
+
+.scan-area {
+  text-align: center;
+  padding: 25px 15px;
+}
+
+.scan-icon {
+  font-size: 60px;
+  color: var(--gold);
+  margin-bottom: 12px;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+#reader {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+#message {
+  margin-top: 15px;
+  color: var(--gold);
+  line-height: 1.5;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 30px;
+}
+</style>
+</head>
+
+<body>
+
+<main>
+
+<header>
+  <h1 class="logo">Cheers!</h1>
+  <div class="subtitle">Venue Manager</div>
+  <div class="test-label">TEST VERSION</div>
+</header>
+
+<section id="login" class="panel">
+
+  <h2>Welcome to Cheers</h2>
+
+  <form id="loginForm">
+
+    <label for="venueId">Venue ID</label>
+    <input
+      id="venueId"
+      type="text"
+      placeholder="Enter your venue ID"
+      autocomplete="username"
+      required
+    >
+
+    <label for="venuePassword">Venue password</label>
+    <input
+      id="venuePassword"
+      type="password"
+      placeholder="Enter your password"
+      autocomplete="current-password"
+      required
+    >
+
+    <button type="submit">Log in</button>
+
+  </form>
+
+  <div id="message" role="status"></div>
+
+  <button
+    id="previewButton"
+    class="secondary"
+    type="button"
+  >
+    Preview dashboard
+  </button>
+
+</section>
+
+<section id="dashboard" hidden>
+
+  <div class="panel">
+    <h2 id="venueName">Venue Dashboard</h2>
+    <p id="connectionStatus" class="muted">
+      Preview only — backend not connected.
+    </p>
+  </div>
+
+  <div class="panel scan-area">
+
+    <div class="scan-icon">
+      <svg width="72" height="72" viewBox="0 0 72 72"
+        fill="none" stroke="currentColor" stroke-width="4">
+        <path d="M24 8H8V24 M48 8H64V24
+                 M8 48V64H24 M64 48V64H48"/>
+        <rect x="19" y="19" width="12" height="12"/>
+        <rect x="41" y="19" width="12" height="12"/>
+        <rect x="19" y="41" width="12" height="12"/>
+        <path d="M41 41H47V47H53V53H41Z"/>
+      </svg>
+    </div>
+
+    <h2>Redeem a gift</h2>
+
+    <p class="muted">
+      Scan the worker's Cheers QR code.
+    </p>
+
+    <button id="scanButton" disabled>
+      Scan QR Code
+    </button>
+
+    <div id="reader"></div>
+    <div id="redemptionResult" role="status"></div>
+
+  </div>
+
+  <div class="summary">
+
+    <div class="summary-card">
+      <div>Bar earnings</div>
+      <div id="venueEarnings" class="amount">—</div>
+    </div>
+
+    <div class="summary-card">
+      <div>Workers owed</div>
+      <div id="workerOwed" class="amount">—</div>
+    </div>
+
+  </div>
+
+  <div class="panel">
+
+    <h2>Worker Payments</h2>
+
+    <p class="muted">
+      View outstanding worker earnings and record
+      cash payments.
+    </p>
+
+    <div id="workerPayments">
+      <p class="muted">Awaiting backend connection.</p>
+    </div>
+
+  </div>
+
+  <div class="panel">
+
+    <h2>Venue Settlement</h2>
+
+    <p class="muted">
+      View redeemed gifts, venue earnings and
+      settlement records.
+    </p>
+
+    <div id="settlementRecords">
+      <p class="muted">Awaiting backend connection.</p>
+    </div>
+
+  </div>
+
+  <button id="logoutButton" class="secondary">
+    Exit dashboard
+  </button>
+
+</section>
+
+<footer>
+  Cheers! &copy; 2026<br>
+  Venue Management System
+</footer>
+
+</main>
+
+<script>
+"use strict";
+
+const login = document.getElementById("login");
+const dashboard = document.getElementById("dashboard");
+const message = document.getElementById("message");
+const password = document.getElementById("venuePassword");
+
+document.getElementById("loginForm")
+  .addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    password.value = "";
+
+    message.textContent =
+      "Venue authentication will be connected " +
+      "during the next integration session. " +
+      "Please use Preview dashboard for now.";
+  });
+
+document.getElementById("previewButton")
+  .addEventListener("click", function() {
+    password.value = "";
+    message.textContent = "";
+    login.hidden = true;
+    dashboard.hidden = false;
+    window.scrollTo(0, 0);
+  });
+
+document.getElementById("logoutButton")
+  .addEventListener("click", function() {
+    dashboard.hidden = true;
+    login.hidden = false;
+    document.getElementById("loginForm").reset();
+    message.textContent = "";
+    window.scrollTo(0, 0);
+  });
+
+</script>
+
+</body>
+</html>
