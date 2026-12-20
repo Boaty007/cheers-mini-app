@@ -1,373 +1,344 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#422442">
-<title>Cheers! | Venue Manager</title>
-
-<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
-
+<title>Cheers! — Venue Manager</title>
 <style>
-:root {
-  --purple: #422442;
-  --panel: #583858;
-  --gold: #e9c77d;
-  --white: #ffffff;
-  --muted: #d6c5d6;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: var(--purple);
-  color: var(--white);
-  font-family: Arial, sans-serif;
-}
-
-main {
-  max-width: 520px;
-  margin: auto;
-  padding: 24px 18px 40px;
-}
-
-header {
-  text-align: center;
-  margin-bottom: 25px;
-}
-
-.logo {
-  font-family: Pacifico, cursive;
-  font-size: 58px;
-  color: var(--gold);
-  margin: 0;
-}
-
-.subtitle {
-  font-size: 18px;
-  letter-spacing: 1px;
-  margin-top: 8px;
-}
-
-.test-label {
-  display: inline-block;
-  margin-top: 12px;
-  padding: 6px 12px;
-  border: 1px solid var(--gold);
-  border-radius: 20px;
-  color: var(--gold);
-  font-size: 12px;
-}
-
-.panel {
-  background: var(--panel);
-  padding: 20px;
-  border-radius: 18px;
-  margin-bottom: 16px;
-}
-
-h2 {
-  color: var(--gold);
-  font-size: 20px;
-  margin: 0 0 16px;
-}
-
-p {
-  line-height: 1.5;
-}
-
-label {
-  display: block;
-  margin-bottom: 8px;
-  font-size: 14px;
-}
-
-input {
-  width: 100%;
-  padding: 15px;
-  margin-bottom: 18px;
-  background: #ffffff;
-  color: #222222;
-  border: 0;
-  border-radius: 10px;
-  font-size: 16px;
-}
-
-button {
-  width: 100%;
-  padding: 15px;
-  border: none;
-  border-radius: 12px;
-  background: var(--gold);
-  color: var(--purple);
-  font-size: 16px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.secondary {
-  background: transparent;
-  color: var(--gold);
-  border: 1px solid var(--gold);
-  margin-top: 12px;
-}
-
-.summary {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.summary-card {
-  background: var(--panel);
-  border-radius: 16px;
-  padding: 18px 12px;
-  text-align: center;
-}
-
-.amount {
-  font-size: 28px;
-  font-weight: bold;
-  color: var(--gold);
-  margin-top: 12px;
-}
-
-.scan-area {
-  text-align: center;
-  padding: 25px 15px;
-}
-
-.scan-icon {
-  font-size: 60px;
-  color: var(--gold);
-  margin-bottom: 12px;
-}
-
-.muted {
-  color: var(--muted);
-  font-size: 14px;
-}
-
-#reader {
-  width: 100%;
-  overflow: hidden;
-  border-radius: 12px;
-}
-
-#message {
-  margin-top: 15px;
-  color: var(--gold);
-  line-height: 1.5;
-}
-
-[hidden] {
-  display: none !important;
-}
-
-footer {
-  text-align: center;
-  color: var(--muted);
-  font-size: 12px;
-  margin-top: 30px;
-}
+:root{color-scheme:dark;--bg:#261a30;--panel:#472d4b;--gold:#f1cd89;--muted:#ddcce0;--line:#674a69;--success:#a1e1b4;--danger:#ffc0be}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 20% 0,#754563 0,transparent 48%),linear-gradient(155deg,#422442,#261a30 80%);background-attachment:fixed;color:#fffaf5;font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:660px;margin:auto;padding:22px 16px 52px}
+header{text-align:center;padding:10px 0 28px}
+.logo{font-family:Georgia,serif;font-size:55px;line-height:1;font-weight:bold;font-style:italic;letter-spacing:-3px;color:var(--gold);text-shadow:0 0 18px #f2c87b55;margin:0}
+.subtitle{margin:9px 0 0;color:var(--muted);letter-spacing:.03em}
+.test{display:inline-block;color:var(--gold);font-size:12px;border:1px solid #ad8754;border-radius:999px;padding:4px 10px;margin-top:12px}
+.panel{padding:20px;background:linear-gradient(125deg,#4c304f,#3d2943);border:1px solid var(--line);border-radius:20px;margin:0 0 14px;box-shadow:0 7px 25px #100d1740}
+h2,h3,p{margin-top:0}h2{font-size:21px;color:var(--gold);margin-bottom:12px}h3{font-size:16px;margin:0 0 4px}
+.muted,small{color:var(--muted);font-size:13px}
+label{display:block;font-weight:650;margin:0 0 6px}
+input{width:100%;font:inherit;padding:13px;background:#281d31;color:white;border:1px solid #a68a9e;border-radius:11px;margin:0 0 16px}
+input:focus-visible,button:focus-visible{outline:3px solid #ffdd99;outline-offset:3px}
+button{font:inherit;font-weight:750;min-height:48px;border:0;border-radius:12px;padding:12px 14px;cursor:pointer;background:var(--gold);color:#301c32;touch-action:manipulation}
+button:disabled{opacity:.5;cursor:wait}
+button.secondary{background:transparent;color:var(--gold);border:1px solid #b5966c}
+.full{width:100%}
+.actions{display:flex;gap:10px;flex-wrap:wrap}.actions>*{flex:1;min-width:130px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px}.topline h2{margin-bottom:0}.topline button{min-height:38px;font-size:13px;flex-shrink:0}
+.status{white-space:pre-line;margin:10px 0 0;font-size:14px;overflow-wrap:anywhere;min-height:0}
+.status:empty{display:none}.status.ok{color:var(--success)}.status.bad{color:var(--danger)}.status.info{color:var(--gold)}
+#reader{margin:12px 0;border-radius:12px;overflow:hidden;background:#201827}
+#reader:empty{display:none}
+#reader video{max-width:100%;height:auto}
+.scanicon{float:right;color:var(--gold);font-size:34px;line-height:1}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:13px}
+.metric{padding:14px;background:#2d2035;border:1px solid #674a69;border-radius:14px;min-width:0}
+.metric span{display:block;color:var(--muted);font-size:12px}
+.metric strong{font-size:clamp(20px,5vw,30px);color:var(--gold);overflow-wrap:anywhere}
+.line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.line strong{text-align:right}
+.earning{border-top:1px solid var(--line);padding:15px 0;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.earning:last-child{padding-bottom:0}.earning>div{min-width:0;overflow-wrap:anywhere}.earning button{max-width:150px;flex-shrink:0;font-size:13px}
+.earning p{margin:0;font-size:13px;color:var(--muted)}
+.paid{color:var(--success);font-size:12px}
+details summary{cursor:pointer;color:var(--gold);font-weight:650;padding:10px 0}
+footer{text-align:center;font-size:12px;color:var(--muted);margin-top:20px}
+[hidden]{display:none!important}
+@media(max-width:360px){.panel{padding:14px}.earning{align-items:stretch;flex-direction:column}.earning button{max-width:none}.logo{font-size:48px}}
 </style>
 </head>
-
 <body>
-
 <main>
-
 <header>
-  <h1 class="logo">Cheers!</h1>
-  <div class="subtitle">Venue Manager</div>
-  <div class="test-label">TEST VERSION</div>
+<h1 class="logo">Cheers!</h1>
+<p class="subtitle">Venue Manager</p>
+<span class="test">Test mode · no real money</span>
 </header>
-
-<section id="login" class="panel">
-
-  <h2>Welcome to Cheers</h2>
-
+<section class="panel" id="login">
+  <h2>Sign in to your venue</h2>
+  <p class="muted">Use the password for your Cheers test venue.</p>
   <form id="loginForm">
-
     <label for="venueId">Venue ID</label>
-    <input
-      id="venueId"
-      type="text"
-      placeholder="Enter your venue ID"
-      autocomplete="username"
-      required
-    >
-
+    <input id="venueId" value="714b774e-754b-48c4-ba44-f9c3e57ba14c" required autocomplete="username" spellcheck="false" maxlength="36">
     <label for="venuePassword">Venue password</label>
-    <input
-      id="venuePassword"
-      type="password"
-      placeholder="Enter your password"
-      autocomplete="current-password"
-      required
-    >
-
-    <button type="submit">Log in</button>
-
+    <input id="venuePassword" type="password" required autocomplete="current-password" maxlength="72">
+    <button class="full" id="loginButton" type="submit">Sign in</button>
   </form>
-
-  <div id="message" role="status"></div>
-
-  <button
-    id="previewButton"
-    class="secondary"
-    type="button"
-  >
-    Preview dashboard
-  </button>
-
+  <p class="status" id="loginStatus" role="status"></p>
 </section>
-
 <section id="dashboard" hidden>
-
   <div class="panel">
-    <h2 id="venueName">Venue Dashboard</h2>
-    <p id="connectionStatus" class="muted">
-      Preview only — backend not connected.
-    </p>
+    <div class="topline"><h2 id="venueName">Venue</h2><button id="logout" class="secondary" type="button">Sign out</button></div>
+    <p class="muted" style="margin:6px 0 0">Test venue dashboard</p>
+    <button class="secondary full" id="refresh" style="margin-top:12px" type="button">Refresh balances</button>
+    <p class="status" id="dashboardStatus" role="status"></p>
   </div>
-
-  <div class="panel scan-area">
-
-    <div class="scan-icon">
-      <svg width="72" height="72" viewBox="0 0 72 72"
-        fill="none" stroke="currentColor" stroke-width="4">
-        <path d="M24 8H8V24 M48 8H64V24
-                 M8 48V64H24 M64 48V64H48"/>
-        <rect x="19" y="19" width="12" height="12"/>
-        <rect x="41" y="19" width="12" height="12"/>
-        <rect x="19" y="41" width="12" height="12"/>
-        <path d="M41 41H47V47H53V53H41Z"/>
-      </svg>
-    </div>
-
+  <section class="panel">
+    <div class="scanicon" aria-hidden="true">▦</div>
     <h2>Redeem a gift</h2>
-
-    <p class="muted">
-      Scan the worker's Cheers QR code.
-    </p>
-
-    <button id="scanButton" disabled>
-      Scan QR Code
-    </button>
-
+    <p class="muted">Scan a worker's Cheers QR code, then confirm redemption.</p>
+    <div class="actions">
+      <button id="scan" type="button">Scan QR code</button>
+      <button id="stopScan" class="secondary" type="button" hidden>Stop camera</button>
+    </div>
     <div id="reader"></div>
-    <div id="redemptionResult" role="status"></div>
-
-  </div>
-
-  <div class="summary">
-
-    <div class="summary-card">
-      <div>Bar earnings</div>
-      <div id="venueEarnings" class="amount">—</div>
-    </div>
-
-    <div class="summary-card">
-      <div>Workers owed</div>
-      <div id="workerOwed" class="amount">—</div>
-    </div>
-
-  </div>
-
-  <div class="panel">
-
-    <h2>Worker Payments</h2>
-
-    <p class="muted">
-      View outstanding worker earnings and record
-      cash payments.
-    </p>
-
-    <div id="workerPayments">
-      <p class="muted">Awaiting backend connection.</p>
-    </div>
-
-  </div>
-
-  <div class="panel">
-
-    <h2>Venue Settlement</h2>
-
-    <p class="muted">
-      View redeemed gifts, venue earnings and
-      settlement records.
-    </p>
-
-    <div id="settlementRecords">
-      <p class="muted">Awaiting backend connection.</p>
-    </div>
-
-  </div>
-
-  <button id="logoutButton" class="secondary">
-    Exit dashboard
-  </button>
-
+    <form id="redeemForm" style="margin-top:15px">
+      <label for="qr">QR token</label>
+      <input id="qr" placeholder="Scan or paste the 64-character code" autocomplete="off" spellcheck="false" autocapitalize="none" maxlength="64" required>
+      <button id="redeem" class="full" type="submit">Confirm redemption</button>
+    </form>
+    <p class="status" id="scanStatus" role="status"></p>
+  </section>
+  <section class="panel">
+    <h2>Venue settlement</h2>
+    <div id="totals"></div>
+    <p class="muted">Gross allocations before payment fees. This is not a record of money transferred to your bar.</p>
+    <p class="status info" id="excluded"></p>
+  </section>
+  <section class="panel">
+    <h2>Outstanding worker payments</h2>
+    <div id="workers"></div>
+    <p class="status" id="paymentStatus" role="status"></p>
+  </section>
+  <section class="panel">
+    <h2>Redemption history</h2>
+    <div id="history"></div>
+  </section>
 </section>
-
-<footer>
-  Cheers! &copy; 2026<br>
-  Venue Management System
-</footer>
-
+<footer>Cheers! · Venue management</footer>
 </main>
-
 <script>
-"use strict";
-
-const login = document.getElementById("login");
-const dashboard = document.getElementById("dashboard");
-const message = document.getElementById("message");
-const password = document.getElementById("venuePassword");
-
-document.getElementById("loginForm")
-  .addEventListener("submit", function(event) {
-    event.preventDefault();
-
-    password.value = "";
-
-    message.textContent =
-      "Venue authentication will be connected " +
-      "during the next integration session. " +
-      "Please use Preview dashboard for now.";
+'use strict';
+(() => {
+  const API = 'https://boaty.app.n8n.cloud/webhook/cheers-merchant-gateway-test';
+  const $ = id => document.getElementById(id);
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const qrPattern = /^[a-f0-9]{64}$/i;
+  let session = null, busy = false, scanner = null, scanStarting = null, scanEpoch = 0;
+  let libraryLoad = null;
+  const actions = ['loginButton','refresh','scan','redeem'];
+  function status(id, message, kind='info') {
+    $(id).textContent = message; $(id).className = 'status ' + kind;
+  }
+  function lock(value) {
+    busy = value;
+    actions.forEach(id => { $(id).disabled = value; });
+    document.querySelectorAll('#workers button').forEach(b => { b.disabled = value; });
+    $('logout').disabled = value;
+  }
+  function element(tag, text, className) {
+    const el = document.createElement(tag);
+    if (text !== undefined) el.textContent = text;
+    if (className) el.className = className;
+    return el;
+  }
+  function money(value, currency) {
+    const amount = Number(value);
+    if (!Number.isFinite(amount)) return '—';
+    const code = String(currency || '').toUpperCase();
+    try { return new Intl.NumberFormat('en-US',{style:'currency',currency:code}).format(amount/100); }
+    catch { return (amount/100).toFixed(2) + ' ' + code; }
+  }
+  function giftName(value) {
+    return String(value || 'Gift').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+  }
+  function elapsedDate(value) {
+    const d = new Date(value);
+    return value && !Number.isNaN(d.getTime()) ? d.toLocaleString() : '';
+  }
+  async function api(action, extra={}, credentials=session) {
+    if (!credentials) throw new Error('Please sign in.');
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),30000);
+    try {
+      // Simple form POST avoids a cross-origin JSON preflight. No backend
+      // shared key is transmitted; the gateway checks the venue password.
+      const body=new URLSearchParams({ action,venue_id:credentials.venueId,
+        password:credentials.password,...extra });
+      const res=await fetch(API,{method:'POST',body,cache:'no-store',
+        credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
+      let data;
+      try { data=await res.json(); } catch { throw new Error('Merchant service not ready. Refresh before retrying.'); }
+      if (!res.ok || data?.success !== true) {
+        const err=new Error(typeof data?.message==='string' ? data.message : 'Merchant request failed.');
+        err.status=res.status;
+        throw err;
+      }
+      return data;
+    } catch (e) {
+      if (e.name==='AbortError' || e instanceof TypeError) {
+        throw new Error('Connection interrupted. Refresh the dashboard before retrying a payment or redemption.');
+      }
+      throw e;
+    } finally { clearTimeout(timeout); }
+  }
+  function metric(container,label,value) {
+    const el=element('div',undefined,'metric');
+    el.append(element('span',label),element('strong',value)); container.append(el);
+  }
+  function line(container,label,value) {
+    const row=element('div',undefined,'line');
+    row.append(element('span',label),element('strong',value));container.append(row);
+  }
+  function render(data) {
+    if (!Array.isArray(data.totals) || !Array.isArray(data.earnings)) throw new Error('Unexpected report response.');
+    $('venueName').textContent=data.venue_name || 'Cheers test venue';
+    $('totals').replaceChildren();$('workers').replaceChildren();$('history').replaceChildren();
+    if (!data.totals.length) $('totals').append(element('p','No fully recorded redemptions yet.','muted'));
+    for (const t of data.totals) {
+      const part=element('div');
+      part.append(element('h3',String(t.currency).toUpperCase()));
+      const grid=element('div',undefined,'grid');
+      metric(grid,'Bar earnings',money(t.venue_minor,t.currency));
+      metric(grid,'Workers owed',money(t.unpaid_minor,t.currency));
+      part.append(grid);
+      line(part,'Redeemed gifts',String(t.gifts_redeemed));
+      line(part,'Total gift value',money(t.total_gift_minor,t.currency));
+      line(part,'Worker allocation',money(t.worker_minor,t.currency));
+      line(part,'Cheers allocation',money(t.cheers_minor,t.currency));
+      line(part,'Combined venue allocation',money(t.venue_allocation_minor,t.currency));
+      line(part,'Cash payments reported',money(t.reported_paid_minor,t.currency));
+      $('totals').append(part);
+    }
+    $('excluded').textContent=Number(data.excluded_gifts)>0
+      ? data.excluded_gifts+' older or incomplete test redemption(s) excluded from settlement totals.' : '';
+    let pendingCount=0;
+    for (const e of data.earnings) {
+      const details=element('div');
+      details.append(element('h3',e.worker_name || 'Worker'),
+        element('p',giftName(e.gift_type)+' · '+money(e.worker_amount_minor,e.currency)),
+        element('p',elapsedDate(e.redeemed_at)));
+      if (e.worker_payment_status==='unpaid' && uuid.test(e.gift_id)) {
+        const row=element('div',undefined,'earning');
+        const button=element('button','Record cash payment');
+        button.type='button';button.disabled=busy;
+        button.addEventListener('click',()=>recordPayment(e));
+        row.append(details,button);$('workers').append(row);pendingCount++;
+      }
+      const hist=element('div',undefined,'earning');
+      const d=element('div');
+      d.append(element('h3',giftName(e.gift_type)+' · '+(e.worker_name||'Worker')),
+        element('p',elapsedDate(e.redeemed_at)),
+        element('p','Worker '+money(e.worker_amount_minor,e.currency)+' · Bar '+money(e.venue_amount_minor,e.currency)));
+      hist.append(d,element('span',e.worker_payment_status==='reported_paid'?'Cash reported paid':'Cash unpaid',
+        e.worker_payment_status==='reported_paid'?'paid':'muted'));$('history').append(hist);
+    }
+    if (!pendingCount) $('workers').append(element('p','No outstanding payments.','muted'));
+    if (!data.earnings.length) $('history').append(element('p','No redemptions yet.','muted'));
+  }
+  async function reload() {
+    const data=await api('dashboard');render(data);
+  }
+  $('loginForm').addEventListener('submit',async event=>{
+    event.preventDefault();if(busy)return;
+    const credentials={venueId:$('venueId').value.trim(),password:$('venuePassword').value};
+    if(!uuid.test(credentials.venueId)||!credentials.password) {status('loginStatus','Enter a valid venue ID and password.','bad');return;}
+    lock(true);status('loginStatus','Signing in…');
+    try {
+      const data=await api('login',{},credentials);
+      render(data);session=credentials;
+      $('venuePassword').value='';$('login').hidden=true;$('dashboard').hidden=false;
+      status('loginStatus','');status('dashboardStatus','Connected to Cheers test backend.','ok');
+      window.scrollTo(0,0);
+    } catch(e) { session=null;status('loginStatus',e.message,'bad'); }
+    finally{lock(false);}
   });
-
-document.getElementById("previewButton")
-  .addEventListener("click", function() {
-    password.value = "";
-    message.textContent = "";
-    login.hidden = true;
-    dashboard.hidden = false;
-    window.scrollTo(0, 0);
+  $('refresh').addEventListener('click',async()=>{
+    if(busy||!session)return;lock(true);status('dashboardStatus','Refreshing…');
+    try{await reload();status('dashboardStatus','Balances updated.','ok');}
+    catch(e){status('dashboardStatus',e.message,'bad');}finally{lock(false);}
   });
-
-document.getElementById("logoutButton")
-  .addEventListener("click", function() {
-    dashboard.hidden = true;
-    login.hidden = false;
-    document.getElementById("loginForm").reset();
-    message.textContent = "";
-    window.scrollTo(0, 0);
+  $('redeemForm').addEventListener('submit',async event=>{
+    event.preventDefault();if(busy||!session)return;
+    const token=$('qr').value.trim();
+    if(!qrPattern.test(token)){status('scanStatus','Scan or paste a valid 64-character QR token.','bad');return;}
+    if(!window.confirm('Confirm that you want to redeem this gift?'))return;
+    lock(true);status('scanStatus','Redeeming…');
+    try{
+      await stopCamera();
+      const result=await api('redeem',{qr_token:token});
+      $('qr').value='';status('scanStatus',giftName(result.gift_type)+' redeemed successfully.','ok');
+      try{await reload();}catch(e){status('dashboardStatus','Gift redeemed. Refresh balances to view it.','bad');}
+    }catch(e){status('scanStatus',e.message,'bad');}
+    finally{lock(false);}
   });
-
+  async function recordPayment(earning) {
+    if(busy||!session)return;
+    if(!window.confirm('Confirm you have paid '+(earning.worker_name||'this worker')+' '+money(earning.worker_amount_minor,earning.currency)+' in cash?'))return;
+    lock(true);status('paymentStatus','Recording cash payment…');
+    try{
+      await api('report_payment',{gift_id:earning.gift_id});
+      status('paymentStatus','Cash payment recorded.','ok');
+      try{await reload();}catch(e){status('dashboardStatus','Payment recorded. Refresh balances to view it.','bad');}
+    }catch(e){status('paymentStatus',e.message,'bad');}finally{lock(false);}
+  }
+  function loadScanner() {
+    if(window.Html5Qrcode)return Promise.resolve();
+    if(libraryLoad)return libraryLoad;
+    libraryLoad=new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src='https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js';
+      script.onload=()=>window.Html5Qrcode?resolve():reject(new Error('Scanner unavailable.'));
+      script.onerror=()=>{script.remove();reject(new Error('Scanner could not load. Paste the QR token instead.'));};
+      document.head.append(script);
+    }).catch(e=>{libraryLoad=null;throw e;});
+    return libraryLoad;
+  }
+  async function stopCamera() {
+    ++scanEpoch;
+    const pending=scanStarting;
+    if(pending)try{await pending;}catch{}
+    const current=scanner;scanner=null;
+    if(current){
+      try{if(current.isScanning)await current.stop();}catch{}
+      try{current.clear();}catch{}
+    }
+    // Extra cleanup if the camera library failed partway through.
+    $('reader').querySelectorAll('video').forEach(video=>{
+      try{video.srcObject?.getTracks().forEach(t=>t.stop());}catch{}
+    });
+    $('reader').replaceChildren();$('stopScan').hidden=true;
+  }
+  $('scan').addEventListener('click',async()=>{
+    if(busy||!session||scanStarting||scanner)return;
+    if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){
+      status('scanStatus','Camera needs an HTTPS page and camera permission. You can paste a QR token instead.','bad');return;
+    }
+    const epoch=++scanEpoch;let found=false;
+    $('scan').disabled=true;$('stopScan').hidden=false;status('scanStatus','Opening camera…');
+    const start=(async()=>{
+      await loadScanner();
+      if(epoch!==scanEpoch||!session)return;
+      const current=new window.Html5Qrcode('reader',{formatsToSupport:[window.Html5QrcodeSupportedFormats.QR_CODE],verbose:false});
+      scanner=current;
+      await current.start({facingMode:'environment'},{fps:10,qrbox:{width:220,height:220}},text=>{
+        if(found||epoch!==scanEpoch||!session)return;
+        const code=String(text).trim();
+        if(!qrPattern.test(code)){status('scanStatus','That is not a Cheers QR code.','bad');return;}
+        found=true;$('qr').value=code;status('scanStatus','QR captured. Tap Confirm redemption.','ok');
+        // Schedule after the camera start has settled.
+        setTimeout(()=>{if(epoch===scanEpoch)void stopCamera();},0);
+      },()=>{});
+      if(epoch===scanEpoch&&!found)status('scanStatus','Point the rear camera at the worker’s QR code.');
+    })();
+    scanStarting=start;
+    try{await start;}
+    catch(e){if(epoch===scanEpoch)status('scanStatus','Camera unavailable or permission denied. Paste the code instead.','bad');}
+    finally{scanStarting=null;$('scan').disabled=busy;
+      if(epoch===scanEpoch && !scanner?.isScanning)await stopCamera();}
+  });
+  $('stopScan').addEventListener('click',async()=>{await stopCamera();status('scanStatus','Camera stopped.');});
+  $('logout').addEventListener('click',async()=>{
+    if(busy)return;
+    session=null;await stopCamera();$('dashboard').hidden=true;$('login').hidden=false;
+    $('venuePassword').value='';$('qr').value='';
+    for(const id of ['totals','workers','history'])$(id).replaceChildren();
+    for(const id of ['loginStatus','dashboardStatus','scanStatus','paymentStatus','excluded'])status(id,'');
+    window.scrollTo(0,0);
+  });
+  window.addEventListener('pagehide',()=>{session=null;void stopCamera();});
+})();
 </script>
-
 </body>
 </html>
