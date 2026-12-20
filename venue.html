@@ -29,7 +29,11 @@ button.secondary{background:transparent;color:var(--gold);border:1px solid #b596
 .status{white-space:pre-line;margin:10px 0 0;font-size:14px;overflow-wrap:anywhere;min-height:0}
 .status:empty{display:none}.status.ok{color:var(--success)}.status.bad{color:var(--danger)}.status.info{color:var(--gold)}
 #reader{margin:12px 0;border-radius:12px;overflow:hidden;background:#201827}
-#reader:empty{display:none}
+#reader{color:#fffaf5;min-width:0;overflow-wrap:anywhere}
+#reader a{color:var(--gold)}
+#reader button{font-size:14px;min-height:40px;margin:4px}
+#reader select{max-width:100%;font:inherit;color:#fff;background:#281d31;border:1px solid #a68a9e;border-radius:8px;padding:8px}
+#reader input[type=file]{padding:8px}
 #reader video{max-width:100%;height:auto}
 .scanicon{float:right;color:var(--gold);font-size:34px;line-height:1}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:13px}
@@ -80,9 +84,9 @@ footer{text-align:center;font-size:12px;color:var(--muted);margin-top:20px}
     <p class="muted">Scan a worker's Cheers QR code, then confirm redemption.</p>
     <div class="actions">
       <button id="scan" type="button">Scan QR code</button>
-      <button id="stopScan" class="secondary" type="button" hidden>Stop camera</button>
+      <button id="stopScan" class="secondary" type="button" hidden>Close scanner</button>
     </div>
-    <div id="reader"></div>
+    <div id="reader" hidden></div>
     <form id="redeemForm" style="margin-top:15px">
       <label for="qr">QR token</label>
       <input id="qr" placeholder="Scan or paste the 64-character code" autocomplete="off" spellcheck="false" autocapitalize="none" maxlength="64" required>
@@ -115,7 +119,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);margin-top:20px}
   const $ = id => document.getElementById(id);
   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const qrPattern = /^[a-f0-9]{64}$/i;
-  let session = null, busy = false, scanner = null, scanStarting = null, scanEpoch = 0;
+  let session = null, busy = false, scanner = null, scanOpening = false, scanClosing = null, scanEpoch = 0;
   let libraryLoad = null;
   const actions = ['loginButton','refresh','scan','redeem'];
   function status(id, message, kind='info') {
@@ -124,6 +128,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);margin-top:20px}
   function lock(value) {
     busy = value;
     actions.forEach(id => { $(id).disabled = value; });
+    $('scan').disabled = value || scanOpening || !!scanner || !!scanClosing;
     document.querySelectorAll('#workers button').forEach(b => { b.disabled = value; });
     $('logout').disabled = value;
   }
@@ -274,12 +279,12 @@ footer{text-align:center;font-size:12px;color:var(--muted);margin-top:20px}
     }catch(e){status('paymentStatus',e.message,'bad');}finally{lock(false);}
   }
   function loadScanner() {
-    if(window.Html5Qrcode)return Promise.resolve();
+    if(window.Html5QrcodeScanner)return Promise.resolve();
     if(libraryLoad)return libraryLoad;
     libraryLoad=new Promise((resolve,reject)=>{
       const script=document.createElement('script');
       script.src='https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js';
-      script.onload=()=>window.Html5Qrcode?resolve():reject(new Error('Scanner unavailable.'));
+      script.onload=()=>window.Html5QrcodeScanner?resolve():reject(new Error('Scanner unavailable.'));
       script.onerror=()=>{script.remove();reject(new Error('Scanner could not load. Paste the QR token instead.'));};
       document.head.append(script);
     }).catch(e=>{libraryLoad=null;throw e;});
@@ -287,48 +292,67 @@ footer{text-align:center;font-size:12px;color:var(--muted);margin-top:20px}
   }
   async function stopCamera() {
     ++scanEpoch;
-    const pending=scanStarting;
-    if(pending)try{await pending;}catch{}
+    if(scanClosing) return scanClosing;
     const current=scanner;scanner=null;
-    if(current){
-      try{if(current.isScanning)await current.stop();}catch{}
-      try{current.clear();}catch{}
-    }
-    // Extra cleanup if the camera library failed partway through.
-    $('reader').querySelectorAll('video').forEach(video=>{
-      try{video.srcObject?.getTracks().forEach(t=>t.stop());}catch{}
-    });
-    $('reader').replaceChildren();$('stopScan').hidden=true;
+    $('scan').disabled=true;$('stopScan').disabled=true;
+    const cleanup=(async()=>{
+      // The built-in scanner owns the camera and file-scan lifecycle.
+      if(current)try{await current.clear();}catch{}
+      $('reader').querySelectorAll('video').forEach(video=>{
+        try{video.srcObject?.getTracks().forEach(t=>t.stop());}catch{}
+      });
+      $('reader').replaceChildren();$('reader').hidden=true;
+      $('stopScan').hidden=true;$('stopScan').disabled=false;
+    })();
+    scanClosing=cleanup;
+    try{await cleanup;}
+    finally{if(scanClosing===cleanup)scanClosing=null;
+      $('scan').disabled=busy||scanOpening||!!scanner;}
   }
   $('scan').addEventListener('click',async()=>{
-    if(busy||!session||scanStarting||scanner)return;
-    if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){
-      status('scanStatus','Camera needs an HTTPS page and camera permission. You can paste a QR token instead.','bad');return;
+    if(busy||!session||scanOpening||scanClosing||scanner)return;
+    if(!window.isSecureContext){
+      status('scanStatus','Open this page over HTTPS to use the scanner. You can paste a QR token instead.','bad');return;
     }
     const epoch=++scanEpoch;let found=false;
-    $('scan').disabled=true;$('stopScan').hidden=false;status('scanStatus','Opening camera…');
-    const start=(async()=>{
+    scanOpening=true;$('scan').disabled=true;$('reader').hidden=false;
+    $('stopScan').hidden=false;status('scanStatus','Loading scanner…');
+    try{
       await loadScanner();
       if(epoch!==scanEpoch||!session)return;
-      const current=new window.Html5Qrcode('reader',{formatsToSupport:[window.Html5QrcodeSupportedFormats.QR_CODE],verbose:false});
+      const current=new window.Html5QrcodeScanner('reader',{
+        fps:10,
+        qrbox:(width,height)=>{
+          const side=Math.floor(Math.min(width,height)*0.75);
+          return {width:side,height:side};
+        },
+        formatsToSupport:[window.Html5QrcodeSupportedFormats.QR_CODE],
+        rememberLastUsedCamera:false
+      },false);
       scanner=current;
-      await current.start({facingMode:'environment'},{fps:10,qrbox:{width:220,height:220}},text=>{
+      current.render(text=>{
         if(found||epoch!==scanEpoch||!session)return;
         const code=String(text).trim();
-        if(!qrPattern.test(code)){status('scanStatus','That is not a Cheers QR code.','bad');return;}
-        found=true;$('qr').value=code;status('scanStatus','QR captured. Tap Confirm redemption.','ok');
-        // Schedule after the camera start has settled.
+        if(!qrPattern.test(code)){
+          status('scanStatus','That is not a Cheers QR code. Try another code.','bad');return;
+        }
+        found=true;$('qr').value=code;
+        status('scanStatus','QR captured. Tap Confirm redemption.','ok');
         setTimeout(()=>{if(epoch===scanEpoch)void stopCamera();},0);
       },()=>{});
-      if(epoch===scanEpoch&&!found)status('scanStatus','Point the rear camera at the worker’s QR code.');
-    })();
-    scanStarting=start;
-    try{await start;}
-    catch(e){if(epoch===scanEpoch)status('scanStatus','Camera unavailable or permission denied. Paste the code instead.','bad');}
-    finally{scanStarting=null;$('scan').disabled=busy;
-      if(epoch===scanEpoch && !scanner?.isScanning)await stopCamera();}
+      if(!found)status('scanStatus','Choose Request Camera Permissions, then the camera and Start Scanning. Or choose Scan an Image File.');
+    }catch(e){
+      if(epoch===scanEpoch){
+        status('scanStatus','Scanner unavailable. Paste the code instead.','bad');
+        await stopCamera();
+      }
+    }finally{
+      scanOpening=false;$('scan').disabled=busy||!!scanner||!!scanClosing;
+    }
   });
-  $('stopScan').addEventListener('click',async()=>{await stopCamera();status('scanStatus','Camera stopped.');});
+  $('stopScan').addEventListener('click',async()=>{
+    await stopCamera();status('scanStatus','Scanner closed.');
+  });
   $('logout').addEventListener('click',async()=>{
     if(busy)return;
     session=null;await stopCamera();$('dashboard').hidden=true;$('login').hidden=false;
